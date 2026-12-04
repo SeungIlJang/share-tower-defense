@@ -3,7 +3,7 @@ import { track } from './analytics';
  * 📺 광고 — 네이티브(Capacitor)는 @capacitor-community/admob, 웹/개발은 시뮬레이션(짧은 대기 후 보상 지급).
  * - 보상형: 부활 · 골드 2배 · 상자 하나 더 · 오늘의 무료 상자
  * - 전면(게임오버): 패배 결과 화면에서 가끔(3번 지면 1번, 5관문 이후, 3분 간격) — 처음 하는 사람은 안 봄
- * - 배너: ID만 준비(전투 화면 아래 HUD를 가려서 지금은 안 씀)
+ * - 배너: 안 씀(ID만 남김 — 화면 아래 조작부를 가려서 2026-12-04 제거)
  * - GDPR: 시작할 때 동의 정보 확인 → 필요하면 동의 창(AdMob에서 만든 메시지), 동의 전엔 광고 안 띄움
  *
  * 🔒 실제 광고는 'LDAds' 표시가 있는 앱(versionCode 7부터, capacitor.config.ts appendUserAgent)에서만.
@@ -128,28 +128,4 @@ export async function maybeInterstitial(clearedMax: number): Promise<void> {
   }
 }
 
-/** 🪧 하단 배너 — 메인 화면에서만(전투·강화 화면은 조작을 가려서 안 씀) */
-let bannerOn = false;
-export async function showMenuBanner(): Promise<void> {
-  if (!liveAds() || bannerOn) return;
-  await initAds();
-  if (!canRequest) return;
-  try {
-    const { AdMob, BannerAdPosition, BannerAdSize } = await import('@capacitor-community/admob');
-    await AdMob.showBanner({ adId: AD_IDS.banner, adSize: BannerAdSize.ADAPTIVE_BANNER, position: BannerAdPosition.BOTTOM_CENTER, margin: 0 });
-    bannerOn = true;
-  } catch {
-    /* 못 불러오면 없이 */
-  }
-}
-
-export async function hideBanner(): Promise<void> {
-  if (!bannerOn) return;
-  bannerOn = false;
-  try {
-    const { AdMob } = await import('@capacitor-community/admob');
-    await AdMob.removeBanner();
-  } catch {
-    /* 무시 */
-  }
-}
+// 🪧 하단 배너는 쓰지 않음(2026-12-04 제거) — 메인 화면에만 띄웠지만 늦게 뜨면 전투 화면까지 따라가 조작부를 가릴 수 있었음. 단위 ID(AD_IDS.banner)만 남겨 둠.
